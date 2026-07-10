@@ -1372,7 +1372,7 @@ json
 
 | Name         | type   | Description                                                                                                                              |
 | ------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| contractName | String | <p>Contract alias (display name shown on the page)<br>Defaults to querying all contracts.</p>                                            |
+| contractName | String | Contract name or alias of the contract, with the contract name taking precedence                                                         |
 | status       | String | <p>order states: FILLED (fully executed), CANCELED (canceled), EXPIRED (abnormal/expired order).<br>Defaults to querying all states.</p> |
 | page         | number | Integer; default is 1.                                                                                                                   |
 | limit        | number | Integer; default is 100, maximum 1000.                                                                                                   |
@@ -1439,11 +1439,11 @@ eg.
 
 **Request Body**
 
-| Name         | type   | Description                                                                                   |
-| ------------ | ------ | --------------------------------------------------------------------------------------------- |
-| contractName | String | <p>Contract alias (display name shown on the page)<br>Defaults to querying all contracts.</p> |
-| page         | number | Integer; default is 1.                                                                        |
-| limit        | number | Integer; default is 100, maximum 1000.                                                        |
+| Name         | type   | Description                                                                      |
+| ------------ | ------ | -------------------------------------------------------------------------------- |
+| contractName | String | Contract name or alias of the contract, with the contract name taking precedence |
+| page         | number | Integer; default is 1.                                                           |
+| limit        | number | Integer; default is 100, maximum 1000.                                           |
 
 eg.
 
@@ -1503,13 +1503,13 @@ eg.
 
 **Request Body**
 
-| Name         | type   | Description                                                                                   |
-| ------------ | ------ | --------------------------------------------------------------------------------------------- |
-| contractName | String | <p>Contract alias (display name shown on the page)<br>Defaults to querying all contracts.</p> |
-| page         | number | Integer; default is 1.                                                                        |
-| limit        | number | Integer; default is 100, maximum 1000.                                                        |
-| beginTime    | number | Start time (timestamp).                                                                       |
-| endTime      | number | Integer; default is 100, maximum 1000.                                                        |
+| Name         | type   | Description                                                                      |
+| ------------ | ------ | -------------------------------------------------------------------------------- |
+| contractName | String | Contract name or alias of the contract, with the contract name taking precedence |
+| page         | number | Integer; default is 1.                                                           |
+| limit        | number | Integer; default is 100, maximum 1000.                                           |
+| beginTime    | number | Start time (timestamp).                                                          |
+| endTime      | number | Integer; default is 100, maximum 1000.                                           |
 
 eg.
 
@@ -1625,11 +1625,11 @@ eg.
 
 **Request Body**
 
-| Name         | type   | Description                                                         |
-| ------------ | ------ | ------------------------------------------------------------------- |
-| contractName | String | <p>Contract alias (display name shown on the page)<br>must have</p> |
-| page         | number | page                                                                |
-| limit        | number | max: 1000                                                           |
+| Name         | type   | Description                                                                      |
+| ------------ | ------ | -------------------------------------------------------------------------------- |
+| contractName | String | Contract name or alias of the contract, with the contract name taking precedence |
+| page         | number | page                                                                             |
+| limit        | number | max: 1000                                                                        |
 
 示例
 
@@ -1694,7 +1694,7 @@ eg.
 
 | Name                      | type   | Description                                                                                              |
 | ------------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
-| contractName              | string | <p>must have</p><p>Contract alias (display name shown on the page)</p>                                   |
+| contractName              | string | Contract name or alias of the contract, with the contract name taking precedence                         |
 | side                      | string | <p>Must have</p><p>Close side: <code>BUY</code> or <code>SELL</code>.</p>                                |
 | orderUnit                 | number | Order unit.Only support  `2`:CONT                                                                        |
 | orderList                 | Array  | <p>TP/SL order item list. It must be a JSON array, even when there is only one item. <br>MaxSize : 5</p> |
@@ -1763,7 +1763,7 @@ eg.
 
 | Name           | type   | Description                                                                                 |
 | -------------- | ------ | ------------------------------------------------------------------------------------------- |
-| contractName   | string | <p>must have</p><p>Contract alias (display name shown on the page)</p>                      |
+| contractName   | string | Contract name or alias of the contract, with the contract name taking precedence            |
 | triggerOrderId | string | <p>Trigger order ID.<br>Do not fill in to cancel all conditions of the current contract</p> |
 
 eg.
@@ -1790,3 +1790,187 @@ eg.
 If the request does not provide the condition order ID, the `triggerOrderId` in the response will be `null`.
 ```
 {% endcode %}
+
+
+
+## Create TP/SL Trigger Orders
+
+`POST` `https://futuresopenapi.xxx.xx/fapi/v1/profitLossOrder`
+
+**Headers**
+
+| Name            | Type    | Description  |
+| --------------- | ------- | ------------ |
+| X-CH-SIGN       | string  |  Signature   |
+| X-CH-APIKEY     | string  | Your API-key |
+| X-CH-TS         | integer |  Time stamp  |
+| futures-version | integer | 101          |
+
+**Request Body**
+
+<table data-search="false"><thead><tr><th>Name</th><th>type</th><th>Description</th></tr></thead><tbody><tr><td>contractName</td><td>string</td><td>Contract name or alias of the contract, with the contract name taking precedence</td></tr><tr><td>side</td><td>string</td><td>Close order side: <code>BUY</code> or <code>SELL</code></td></tr><tr><td>orderUnit</td><td>number</td><td>Order unit.Only support  <code>2</code>:CONT</td></tr><tr><td>orderList</td><td>Array</td><td>TP/SL order item list. It must be a JSON array, even when there is only one item. <br>MaxSize : 5</td></tr><tr><td>orderList[].triggerType</td><td>number</td><td><code>1</code> stop loss, <code>2</code> take profit.</td></tr><tr><td>orderList[].type</td><td>number</td><td>Place order type<br><code>1</code> limit, <code>2</code> market.</td></tr><tr><td>orderList[].price</td><td>number</td><td>equired for limit orders. For market orders, omit it or pass <code>0</code>.</td></tr><tr><td>orderList[].volume</td><td>number</td><td>Order quantity. Must be greater than <code>0</code>. Current validation requires an integer quantity.</td></tr><tr><td>orderList[].triggerPrice</td><td>number</td><td>Trigger Price.</td></tr></tbody></table>
+
+示例
+
+```json
+{
+  "contractName": "USDT1185_BTCUSDT",
+  "side": "SELL",
+  "orderUnit": 2,
+  "orderList": [
+    {
+      "triggerType": 2,
+      "type": 1,
+      "price": "69000",
+      "volume": "1",
+      "triggerPrice": "68800"
+    },
+    {
+      "triggerType": 1,
+      "type": 2,
+      "price": "0",
+      "volume": "1",
+      "triggerPrice": "65000"
+    }
+  ]
+}
+
+```
+
+**Response:**
+
+{% code title="200:OK" %}
+```json
+{
+  "code": "0",
+  "msg": "success",
+  {
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "triggerIds": ["123456789", "123456790"]
+  }
+}
+```
+{% endcode %}
+
+
+
+## Cancel Trigger Order
+
+`POST` `https://futuresopenapi.xxx.xx/fapi/v1/cancel_trigger_order`
+
+**Headers**
+
+| Name            | Type    | Description  |
+| --------------- | ------- | ------------ |
+| X-CH-SIGN       | string  |  Signature   |
+| X-CH-APIKEY     | string  | Your API-key |
+| X-CH-TS         | integer |  Time stamp  |
+| futures-version | integer | 101          |
+
+**Request Body**
+
+| Name         | type    | Description                                                                      |
+| ------------ | ------- | -------------------------------------------------------------------------------- |
+| contractName | string  | Contract name or alias of the contract, with the contract name taking precedence |
+| orderId      | Long    | Trigger order ID; one of `orderId`, `orderIds`, `clientId` is required           |
+| orderIds     | long\[] | Trigger order ID list                                                            |
+| clientId     | string  | Client order ID                                                                  |
+
+eg.
+
+```json
+{
+  "contractName": "BTC-USDT",
+  "orderId": 123456789,
+  "orderIds": [123456789, 123456790],
+  "clientId": "client_order_001"
+}
+
+```
+
+**Response:**
+
+{% code title="200:OK" %}
+```json
+{
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "orderId": 123456789,
+  or"orderIds": [123456789, 123456790]
+  }
+}
+```
+{% endcode %}
+
+
+
+## &#x20; Query Current Trigger Order List
+
+`POST` `https://futuresopenapi.xxx.xx/fapi/v1/trigger_order_list`
+
+**Headers**
+
+| Name            | Type    | Description  |
+| --------------- | ------- | ------------ |
+| X-CH-SIGN       | string  |  Signature   |
+| X-CH-APIKEY     | string  | Your API-key |
+| X-CH-TS         | integer |  Time stamp  |
+| futures-version | integer | 101          |
+
+**Request Body**
+
+| Name         | type   | Description                                                                      |
+| ------------ | ------ | -------------------------------------------------------------------------------- |
+| contractName | string | Contract name or alias of the contract, with the contract name taking precedence |
+| page         | int    | Page number                                                                      |
+| limit        | int    | Page size                                                                        |
+
+eg.
+
+```json
+{
+  "contractName": "BTC-USDT",
+  "page": 1,
+  "limit": 20
+}
+```
+
+**Response:**
+
+{% code title="200:OK" %}
+```json
+{
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "count": 1,
+    "trigOrderList": [
+      {
+        "id": "123456789",
+        "triggerOrderId": "123456789",
+        "contractId": 1,
+        "contractName": "BTC-USDT",
+        "marginCoin": "USDT",
+        "multiplier": "0.001",
+        "triggerPrice": "68800",
+        "price": "69000",
+        "pricePrecision": 2,
+        "volume": "1",
+        "open": "close",
+        "side": "SELL",
+        "expireTime": 1780000000000,
+        "ctime": 1780000000000,
+        "mtime": 1780000000000,
+        "triggerType": 2
+      }
+    ]
+  }
+}
+```
+{% endcode %}
+
+
+
