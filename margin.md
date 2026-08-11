@@ -2,15 +2,15 @@
 
 ### Trade
 
-### Security Type: [TRADE](/broken/pages/-MDoKoKWsdB2tB7aWQhZ#endpoint-security-type)
+### Security Type: TRADE
 
 Endpoints under Trade require an API-key and a signature.​
 
-## &#x20;New Order
+## New Order
 
 <mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v2/margin/order`
 
-&#x20;**Rate Limit：100times/2s**
+**Rate Limit：100times/2s**
 
 #### Headers
 
@@ -52,9 +52,7 @@ Endpoints under Trade require an API-key and a signature.​
 
 **weight(IP/UID): 5**
 
-
-
-## &#x20;Query Order
+## Query Order
 
 <mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v2/margin/order`
 
@@ -98,9 +96,7 @@ Endpoints under Trade require an API-key and a signature.​
 
 **weight(IP/UID): 5**
 
-
-
-## &#x20;Cancel Order
+## Cancel Order
 
 <mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v2/margin/cancel`
 
@@ -116,11 +112,11 @@ Endpoints under Trade require an API-key and a signature.​
 
 #### Request Body
 
-| Name             | Type   | Description                                |
-| ---------------- | ------ | ------------------------------------------ |
-| newClientOrderId | String | Symbol Name. E.g. `BTCUSDT`Responses200GET |
-| symbol           | String | Symbol Name E.g. BTC/USDT                  |
-| orderId          | String | Order ID                                   |
+| Name             | Type   | Description               |
+| ---------------- | ------ | ------------------------- |
+| newClientOrderId | String | Client order ID           |
+| symbol           | String | Symbol Name E.g. BTC/USDT |
+| orderId          | String | Order ID                  |
 
 {% tabs %}
 {% tab title="200: OK " %}
@@ -137,53 +133,67 @@ Endpoints under Trade require an API-key and a signature.​
 
 **weight(IP/UID): 5**
 
+## Current Open Orders
 
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/openOrders`
 
-## &#x20;Current Open Orders
-
-<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v2/margin/openOrders`
-
-**Rate Limit: 20times/2s**
-
-#### Query Parameters
-
-| Name   | Type   | Description               |
-| ------ | ------ | ------------------------- |
-| symbol | String | Symbol Name E.g. BTC/USDT |
-| limit  | String | Default 100; Max 1000     |
+**weight(IP/UID): 1**
 
 #### Headers
 
 | Name        | Type   | Description  |
 | ----------- | ------ | ------------ |
-| X-CH-SIGN   | String | Sign         |
-| X-CH-TS     | String | timestamp    |
-| X-CH-APIKEY | String | Your API-key |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
 
-{% tabs %}
-{% tab title="200: OK " %}
+#### Query Parameters
+
+| Name     | Type    | Required | Description                                   |
+| -------- | ------- | -------- | --------------------------------------------- |
+| isolated | Boolean | No       | true isolated, false cross. Default: isolated |
+| symbol   | String  | No       | Symbol name, e.g. `BTC/USDT`                  |
+| limit    | Integer | No       | Default: 100; maximum: 1000                   |
+
+#### Response
+
+Returns an array.
+
+| Name          | Type    | Description                                                                                                     |
+| ------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| orderId       | Number  | Order id                                                                                                        |
+| orderIdString | String  | Order id as a string, used to avoid large integer precision loss                                                |
+| side          | String  | Order side: `BUY` buy, `SELL` sell                                                                              |
+| status        | String  | Order status: `NEW`, `PART_FILLED`, `PENDING_CANCEL`, `STOP_INIT`                                               |
+| time          | long    | Created time, 13-digit timestamp                                                                                |
+| price         | String  | Order price                                                                                                     |
+| origQty       | String  | Original order quantity                                                                                         |
+| executedQty   | String  | Filled quantity                                                                                                 |
+| executedMoney | String  | Filled amount                                                                                                   |
+| type          | String  | Order type: `LIMIT`, `MARKET`, `STOP`, `FOK`, `POST_ONLY`, `IOC`, `STOP_MARKET`                                 |
+| avg\_price    | String  | Average fill price                                                                                              |
+| isWorking     | Boolean | Whether the order has entered a tradable state. Untriggered stop orders return false; normal orders return true |
+| stopPrice     | String  | Stop trigger price. Normal orders return 0                                                                      |
+
 ```javascript
 [
     {
-        'orderId': '499902955766523648', 
-        'symbol': 'BHTUSDT', 
-        'price': '0.01', 
-        'origQty': '50', 
-        'executedQty': '0', 
-        'avgPrice': '0', 
-        'status': 'NEW', 
-        'type': 'LIMIT', 
-        'side': 'BUY', 
-        'time': '1574329076202'
-        },...
+        "orderId": 499902955766523648,
+        "orderIdString": "499902955766523648",
+        "side": "BUY",
+        "status": "NEW",
+        "time": 1786331697000,
+        "price": "70000",
+        "origQty": "0.01",
+        "executedQty": "0",
+        "executedMoney": "0",
+        "type": "LIMIT",
+        "avg_price": "0",
+        "isWorking": true,
+        "stopPrice": "0"
+    }
 ]
 ```
-{% endtab %}
-{% endtabs %}
-
-**weight(IP/UID): 1**
-
-
 
 ## Trades
 
@@ -228,3 +238,1198 @@ Endpoints under Trade require an API-key and a signature.​
 {% endtabs %}
 
 **weight(IP/UID): 1**
+
+## Query Cross Margin Pairs
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/allPairs`
+
+#### Response
+
+| Name              | Type   | Description              |
+| ----------------- | ------ | ------------------------ |
+| symbols           | Array  | Cross margin symbol list |
+| ├─ base           | String | Base asset               |
+| ├─ quote          | String | Quote asset              |
+| ├─ symbol         | String | Symbol name              |
+| ├─ baseAssetName  | String | Base asset display name  |
+| ├─ quoteAssetName | String | Quote asset display name |
+| └─ symbolName     | String | Symbol display name      |
+
+```javascript
+{
+    "symbols": [
+        {
+            "base": "BTC",
+            "quote": "USDT",
+            "symbol": "BTCUSDT",
+            "baseAssetName": "BTC",
+            "quoteAssetName": "USDT",
+            "symbolName": "BTC/USDT"
+        }
+    ]
+}
+```
+
+***
+
+## Query Isolated Margin Pairs
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/isolated/allPairs`
+
+#### Response
+
+| Name              | Type   | Description                 |
+| ----------------- | ------ | --------------------------- |
+| symbols           | Array  | Isolated margin symbol list |
+| ├─ base           | String | Base asset                  |
+| ├─ quote          | String | Quote asset                 |
+| ├─ symbol         | String | Symbol name                 |
+| ├─ baseAssetName  | String | Base asset display name     |
+| ├─ quoteAssetName | String | Quote asset display name    |
+| └─ symbolName     | String | Symbol display name         |
+
+```javascript
+{
+    "symbols": [
+        {
+            "base": "BTC",
+            "quote": "USDT",
+            "symbol": "BTCUSDT",
+            "baseAssetName": "BTC",
+            "quoteAssetName": "USDT",
+            "symbolName": "BTC/USDT"
+        }
+    ]
+}
+```
+
+***
+
+## Query Margin Price Index
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/priceIndex`
+
+#### Query Parameters
+
+| Name   | Type   | Required | Description                  |
+| ------ | ------ | -------- | ---------------------------- |
+| symbol | String | Yes      | Symbol name, e.g. `BTC/USDT` |
+
+#### Response
+
+| Name   | Type   | Description |
+| ------ | ------ | ----------- |
+| symbol | String | Symbol name |
+| price  | String | Index price |
+
+```javascript
+{
+    "symbol": "BTCUSDT",
+    "price": "70000.12"
+}
+```
+
+***
+
+## Query Cross Margin Account
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/account`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Response
+
+| Name                | Type   | Description                  |
+| ------------------- | ------ | ---------------------------- |
+| totalAssetOfBtc     | String | Total asset in BTC           |
+| totalNetAssetOfBtc  | String | Net asset in BTC             |
+| totalLiabilityOfBtc | String | Total liability in BTC       |
+| marginLevel         | String | Margin level                 |
+| assets              | Array  | Asset list                   |
+| ├─ coin             | String | Coin symbol                  |
+| ├─ coinName         | String | Coin display name            |
+| ├─ totalAsset       | String | Total asset of the coin      |
+| ├─ borrowed         | String | Borrowed amount of the coin  |
+| ├─ interest         | String | Unpaid interest of the coin  |
+| ├─ free             | String | Available amount of the coin |
+| └─ locked           | String | Frozen amount of the coin    |
+
+```javascript
+{
+    "totalAssetOfBtc": "1.234",
+    "totalNetAssetOfBtc": "1.100",
+    "totalLiabilityOfBtc": "0.134",
+    "marginLevel": "8.20",
+    "assets": [
+        {
+            "coin": "USDT",
+            "coinName": "USDT",
+            "totalAsset": "1000",
+            "borrowed": "100",
+            "interest": "0.01",
+            "free": "899.99",
+            "locked": "0"
+        }
+    ]
+}
+```
+
+***
+
+## Query Isolated Margin Account
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/isolated/account`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Response
+
+| Name                | Type   | Description                          |
+| ------------------- | ------ | ------------------------------------ |
+| totalAssetOfBtc     | String | Total asset in BTC                   |
+| totalLiabilityOfBtc | String | Total liability in BTC               |
+| totalNetAssetOfBtc  | String | Net asset in BTC                     |
+| assets              | Array  | Isolated account asset list          |
+| ├─ symbol           | String | Isolated margin pair                 |
+| ├─ symbolName       | String | Pair display name                    |
+| ├─ marginLevel      | String | Margin level of the isolated account |
+| ├─ baseAsset        | Object | Base asset                           |
+| │ ├─ coin           | String | Base coin symbol                     |
+| │ ├─ coinName       | String | Base coin display name               |
+| │ ├─ totalAsset     | String | Total base asset                     |
+| │ ├─ borrowed       | String | Borrowed base amount                 |
+| │ ├─ interest       | String | Unpaid base interest                 |
+| │ ├─ free           | String | Available base amount                |
+| │ └─ locked         | String | Frozen base amount                   |
+| └─ quoteAsset       | Object | Quote asset                          |
+| ├─ coin             | String | Quote coin symbol                    |
+| ├─ coinName         | String | Quote coin display name              |
+| ├─ totalAsset       | String | Total quote asset                    |
+| ├─ borrowed         | String | Borrowed quote amount                |
+| ├─ interest         | String | Unpaid quote interest                |
+| ├─ free             | String | Available quote amount               |
+| └─ locked           | String | Frozen quote amount                  |
+
+```javascript
+{
+    "totalAssetOfBtc": "1.234",
+    "totalLiabilityOfBtc": "0.134",
+    "totalNetAssetOfBtc": "1.100",
+    "assets": [
+        {
+            "symbol": "BTCUSDT",
+            "symbolName": "BTC/USDT",
+            "marginLevel": "8.20",
+            "baseAsset": {
+                "coin": "BTC",
+                "free": "0.01",
+                "borrowed": "0",
+                "interest": "0"
+            },
+            "quoteAsset": {
+                "coin": "USDT",
+                "free": "1000",
+                "borrowed": "100",
+                "interest": "0.01"
+            }
+        }
+    ]
+}
+```
+
+***
+
+## Borrow and Repay
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/borrowRepay`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name      | Type   | Required    | Description                                                                                                                  |
+| --------- | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| direction | String | Yes         | Operation direction: `BORROW` or `REPAY`                                                                                     |
+| type      | String | Yes         | Margin account type: 0 isolated, 1 cross                                                                                     |
+| symbol    | String | Conditional | Symbol name, e.g. `BTC/USDT`. Required for isolated margin and must be empty for cross margin                                |
+| coin      | String | Yes         | Asset. For isolated margin, it must be the base or quote asset of `symbol`                                                   |
+| amount    | String | Yes         | Borrow or repay amount. Must be greater than 0, up to 13 characters, up to 8 decimal places, plain decimal only; no exponent |
+
+#### Response
+
+| Name               | Type   | Description               |
+| ------------------ | ------ | ------------------------- |
+| code               | String | Response code             |
+| msg                | String | Response message          |
+| data               | Object | Response data             |
+| data.transactionId | String | Borrow or repay record id |
+| data.direction     | String | Operation direction       |
+| data.coin          | String | Asset                     |
+| data.coinName      | String | Asset name                |
+| data.actualAmount  | String | Actual completed amount   |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "transactionId": "1703",
+        "direction": "BORROW",
+        "coin": "USDT",
+        "coinName": "USDT",
+        "actualAmount": "1.11111111"
+    }
+}
+```
+
+***
+
+## Query Max Borrowable
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/maxBorrowable`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name   | Type   | Required | Description                                                   |
+| ------ | ------ | -------- | ------------------------------------------------------------- |
+| type   | String | Yes      | Margin account type: 0 isolated, 1 cross                      |
+| symbol | String | Yes      | Symbol for isolated margin; asset for cross margin            |
+| coin   | String | Yes      | Asset. For cross margin it must be the same asset as `symbol` |
+
+#### Response
+
+| Name             | Type   | Description                 |
+| ---------------- | ------ | --------------------------- |
+| code             | String | Response code               |
+| msg              | String | Response message            |
+| data             | Object | Response data               |
+| data.type        | String | Margin account type         |
+| data.symbol      | String | Query object                |
+| data.symbolName  | String | Query object display name   |
+| data.coin        | String | Asset                       |
+| data.coinName    | String | Asset name                  |
+| data.totalBorrow | String | Maximum borrowable amount   |
+| data.canBorrow   | String | Currently borrowable amount |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "type": "1",
+        "symbol": "USDT",
+        "symbolName": "USDT",
+        "coin": "USDT",
+        "coinName": "USDT",
+        "totalBorrow": "1000",
+        "canBorrow": "500"
+    }
+}
+```
+
+***
+
+## Query Max Transferable
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/maxTransferable`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name   | Type   | Required    | Description                                                                                   |
+| ------ | ------ | ----------- | --------------------------------------------------------------------------------------------- |
+| type   | String | Yes         | Margin account type: 0 isolated, 1 cross                                                      |
+| symbol | String | Conditional | Symbol name, e.g. `BTC/USDT`. Required for isolated margin and must be empty for cross margin |
+| coin   | String | Yes         | Asset. For isolated margin, it must be the base or quote asset of `symbol`                    |
+
+#### Response
+
+| Name                 | Type   | Description                          |
+| -------------------- | ------ | ------------------------------------ |
+| code                 | String | Response code                        |
+| msg                  | String | Response message                     |
+| data                 | Object | Response data                        |
+| data.type            | String | Margin account type                  |
+| data.symbol          | String | Symbol name                          |
+| data.symbolName      | String | Symbol display name                  |
+| data.coin            | String | Asset                                |
+| data.coinName        | String | Asset name                           |
+| data.maxTransferable | String | Maximum transferable amount          |
+| data.calculatedAt    | long   | Calculation time, 13-digit timestamp |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "type": "1",
+        "symbol": "",
+        "symbolName": "",
+        "coin": "USDT",
+        "coinName": "USDT",
+        "maxTransferable": "899.99",
+        "calculatedAt": 1785388800000
+    }
+}
+```
+
+***
+
+## Query Borrow History
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/borrowHistory`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required    | Description                                                                                                                    |
+| --------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| type      | String  | Yes         | Margin account type: 0 isolated, 1 cross                                                                                       |
+| symbol    | String  | Conditional | Isolated margin symbol filter. Required when `type=0` and `coin` is provided; must be empty when `type=1` cross margin         |
+| coin      | String  | No          | Asset filter. For isolated margin, send it together with `symbol`; for cross margin, it can be used alone                      |
+| startTime | long    | Conditional | Start time, 13-digit timestamp. Must be sent together with `endTime`                                                           |
+| endTime   | long    | Conditional | End time, 13-digit timestamp. Must be sent together with `startTime`, cannot be earlier than `startTime`, and cannot be future |
+| page      | Integer | No          | Default: 1. Must be greater than 0                                                                                             |
+| pageSize  | Integer | No          | Default: 10, range 1 to 100                                                                                                    |
+
+#### Response
+
+| Name             | Type   | Description                                                    |
+| ---------------- | ------ | -------------------------------------------------------------- |
+| code             | String | Response code                                                  |
+| msg              | String | Response message                                               |
+| data             | Object | Response data                                                  |
+| data.count       | Number | Total count                                                    |
+| data.page        | Number | Page number                                                    |
+| data.pageSize    | Number | Page size                                                      |
+| data.financeList | Array  | Borrow record list                                             |
+| ├─ id            | String | Record id                                                      |
+| ├─ ctime         | long   | Created time, 13-digit timestamp                               |
+| ├─ symbol        | String | Isolated margin symbol; empty for cross margin records         |
+| ├─ symbolName    | String | Isolated margin display symbol; empty for cross margin records |
+| ├─ showName      | String | Display name                                                   |
+| ├─ coin          | String | Borrowed asset                                                 |
+| ├─ coinName      | String | Borrowed asset display name                                    |
+| ├─ borrowMoney   | String | Borrowed amount                                                |
+| ├─ status        | Number | Record status                                                  |
+| └─ type          | Number | Record type: 0 isolated, 1 cross                               |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "count": 1,
+        "page": 1,
+        "pageSize": 10,
+        "financeList": [
+            {
+                "id": "1703",
+                "ctime": 1786330697000,
+                "symbol": "",
+                "symbolName": "",
+                "showName": "USDT",
+                "coin": "USDT",
+                "coinName": "USDT",
+                "borrowMoney": "1.11111111",
+                "status": 1,
+                "type": 1
+            }
+        ]
+    }
+}
+```
+
+***
+
+## Query Repay History
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/repayHistory`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required    | Description                                                                                                                    |
+| --------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| type      | String  | Yes         | Margin account type: 0 isolated, 1 cross                                                                                       |
+| symbol    | String  | Conditional | Isolated margin symbol filter. Required when `type=0` and `coin` is provided; must be empty when `type=1` cross margin         |
+| coin      | String  | No          | Asset filter. For isolated margin, send it together with `symbol`; for cross margin, it can be used alone                      |
+| startTime | long    | Conditional | Start time, 13-digit timestamp. Must be sent together with `endTime`                                                           |
+| endTime   | long    | Conditional | End time, 13-digit timestamp. Must be sent together with `startTime`, cannot be earlier than `startTime`, and cannot be future |
+| page      | Integer | No          | Default: 1. Must be greater than 0                                                                                             |
+| pageSize  | Integer | No          | Default: 10, range 1 to 100                                                                                                    |
+
+#### Response
+
+| Name              | Type   | Description                                                    |
+| ----------------- | ------ | -------------------------------------------------------------- |
+| code              | String | Response code                                                  |
+| msg               | String | Response message                                               |
+| data              | Object | Response data                                                  |
+| data.count        | Number | Total count                                                    |
+| data.page         | Number | Page number                                                    |
+| data.pageSize     | Number | Page size                                                      |
+| data.financeList  | Array  | Repay record list                                              |
+| ├─ symbol         | String | Isolated margin symbol; empty for cross margin records         |
+| ├─ symbolName     | String | Isolated margin display symbol; empty for cross margin records |
+| ├─ showName       | String | Display name                                                   |
+| ├─ coin           | String | Repaid asset                                                   |
+| ├─ coinName       | String | Repaid asset display name                                      |
+| ├─ repaymentTime  | long   | Repay time, 13-digit timestamp                                 |
+| ├─ returnBorrow   | String | Repaid principal amount                                        |
+| ├─ returnInterest | String | Repaid interest amount                                         |
+| ├─ returnMoney    | String | Total repaid amount                                            |
+| └─ type           | Number | Record type: 0 isolated, 1 cross                               |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "count": 1,
+        "page": 1,
+        "pageSize": 10,
+        "financeList": [
+            {
+                "symbol": "",
+                "symbolName": "",
+                "showName": "USDT",
+                "coin": "USDT",
+                "coinName": "USDT",
+                "repaymentTime": 1786331697000,
+                "returnBorrow": "1",
+                "returnInterest": "0.0001",
+                "returnMoney": "1.0001",
+                "type": 1
+            }
+        ]
+    }
+}
+```
+
+***
+
+## Query Interest History
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/interestHistory`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required    | Description                                                                                                                    |
+| --------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| type      | String  | Yes         | Margin account type: 0 isolated, 1 cross                                                                                       |
+| symbol    | String  | Conditional | Isolated margin symbol filter. Required when `type=0` and `coin` is provided; must be empty when `type=1` cross margin         |
+| coin      | String  | No          | Asset filter. For isolated margin, send it together with `symbol`; for cross margin, it can be used alone                      |
+| startTime | long    | Conditional | Start time, 13-digit timestamp. Must be sent together with `endTime`                                                           |
+| endTime   | long    | Conditional | End time, 13-digit timestamp. Must be sent together with `startTime`, cannot be earlier than `startTime`, and cannot be future |
+| page      | Integer | No          | Default: 1. Must be greater than 0                                                                                             |
+| pageSize  | Integer | No          | Default: 10, range 1 to 100                                                                                                    |
+
+#### Response
+
+| Name                | Type   | Description                                                    |
+| ------------------- | ------ | -------------------------------------------------------------- |
+| code                | String | Response code                                                  |
+| msg                 | String | Response message                                               |
+| data                | Object | Response data                                                  |
+| data.count          | Number | Total count                                                    |
+| data.page           | Number | Page number                                                    |
+| data.pageSize       | Number | Page size                                                      |
+| data.financeList    | Array  | Interest record list                                           |
+| ├─ symbol           | String | Isolated margin symbol; empty for cross margin records         |
+| ├─ symbolName       | String | Isolated margin display symbol; empty for cross margin records |
+| ├─ showName         | String | Display name                                                   |
+| ├─ borrowCoin       | String | Borrowed asset                                                 |
+| ├─ borrowCoinName   | String | Borrowed asset display name                                    |
+| ├─ interestCoin     | String | Interest asset                                                 |
+| ├─ interestCoinName | String | Interest asset display name                                    |
+| ├─ amount           | String | Interest amount                                                |
+| ├─ time             | long   | Interest time, 13-digit timestamp                              |
+| ├─ rate             | String | Interest rate                                                  |
+| └─ type             | Number | Record type: 0 isolated, 1 cross                               |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "count": 1,
+        "page": 1,
+        "pageSize": 10,
+        "financeList": [
+            {
+                "symbol": "",
+                "symbolName": "",
+                "showName": "USDT",
+                "borrowCoin": "USDT",
+                "borrowCoinName": "USDT",
+                "interestCoin": "USDT",
+                "interestCoinName": "USDT",
+                "amount": "0.0001",
+                "time": 1786331697000,
+                "rate": "0.0002",
+                "type": 1
+            }
+        ]
+    }
+}
+```
+
+***
+
+## Query Liquidation Orders
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/liquidationOrders`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required    | Description                                                                                                                    |
+| --------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| type      | String  | Yes         | Margin account type: 0 isolated, 1 cross                                                                                       |
+| symbol    | String  | No          | Symbol name, e.g. `BTC/USDT`. If provided, it is validated against the selected margin account type                            |
+| startTime | long    | Conditional | Start time, 13-digit timestamp. Must be sent together with `endTime`                                                           |
+| endTime   | long    | Conditional | End time, 13-digit timestamp. Must be sent together with `startTime`, cannot be earlier than `startTime`, and cannot be future |
+| page      | Integer | No          | Default: 1. Must be greater than 0                                                                                             |
+| pageSize  | Integer | No          | Maximum: 100; if omitted, backend default is used                                                                              |
+
+#### Response
+
+| Name          | Type   | Description                                                                                                                                                               |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| code          | String | Response code                                                                                                                                                             |
+| msg           | String | Response message                                                                                                                                                          |
+| data          | Object | Response data                                                                                                                                                             |
+| data.count    | Number | Total count                                                                                                                                                               |
+| data.list     | Array  | Liquidation order list                                                                                                                                                    |
+| ├─ order      | Object | Liquidation order information                                                                                                                                             |
+| ├─ id         | String | Liquidation order id                                                                                                                                                      |
+| ├─ ctime      | long   | Created time, 13-digit timestamp                                                                                                                                          |
+| ├─ symbol     | String | Symbol name                                                                                                                                                               |
+| ├─ symbolName | String | Symbol display name                                                                                                                                                       |
+| ├─ showName   | String | Display name                                                                                                                                                              |
+| ├─ type       | Number | Order type: 1 limit, 2 market, 3 stop-limit, 4 FOK, 5 PostOnly, 6 IOC, 9 stop-market                                                                                      |
+| ├─ typeStr    | String | Order type display value, such as `limit` or `market`                                                                                                                     |
+| ├─ side       | String | Order side: `BUY` buy, `SELL` sell                                                                                                                                        |
+| ├─ avgPrice   | String | Average fill price                                                                                                                                                        |
+| ├─ price      | String | Order price                                                                                                                                                               |
+| ├─ volume     | String | Order quantity                                                                                                                                                            |
+| ├─ dealVolume | String | Filled quantity                                                                                                                                                           |
+| ├─ dealMoney  | String | Filled amount                                                                                                                                                             |
+| ├─ status     | Number | Order status: 0 initial, 1 new, 2 filled, 3 partially filled, 4 canceled, 5 pending cancel, 6 expired/error, 7 partially filled and canceled, 10 stop order not triggered |
+| └─ orderType  | Number | Order business type: 2 isolated margin, 3 cross margin                                                                                                                    |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "count": 1,
+        "list": [
+            {
+                "order": {
+                    "id": "499890200602846976",
+                    "ctime": 1786331697000,
+                    "symbol": "BTCUSDT",
+                    "symbolName": "BTC/USDT",
+                    "showName": "BTC/USDT",
+                    "type": 2,
+                    "typeStr": "market",
+                    "side": "SELL",
+                    "avgPrice": "70000",
+                    "price": "0",
+                    "volume": "0.01",
+                    "dealVolume": "0.01",
+                    "dealMoney": "700",
+                    "status": 2,
+                    "orderType": 3
+                }
+            }
+        ]
+    }
+}
+```
+
+***
+
+## Query Margin Historical Orders
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/historyOrders`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required | Description                                                                                                                                                 |
+| --------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| type      | String  | Yes      | Margin account type: 0 isolated, 1 cross                                                                                                                    |
+| symbol    | String  | No       | Symbol name, e.g. `BTC/USDT`. If omitted, all symbols under the selected margin type are queried                                                            |
+| startTime | long    | No       | Start time, 13-digit timestamp. If omitted, the last 7 days are queried by default; if only `endTime` is sent, start time is set to 7 days before `endTime` |
+| endTime   | long    | No       | End time, 13-digit timestamp. If omitted, current time is used; if only `startTime` is sent, current time is used as end time                               |
+| page      | Integer | No       | Default: 1. If provided, it must be greater than 0                                                                                                          |
+| pageSize  | Integer | No       | Default: 50. Values below 1 return an error; values above 100 are capped to 100                                                                             |
+
+#### Response
+
+| Name             | Type   | Description                                                                                                                                                               |
+| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| code             | String | Response code                                                                                                                                                             |
+| msg              | String | Response message                                                                                                                                                          |
+| data             | Object | Response data                                                                                                                                                             |
+| data.count       | Number | Total count                                                                                                                                                               |
+| data.orders      | Array  | Historical order list                                                                                                                                                     |
+| ├─ id            | String | Order id                                                                                                                                                                  |
+| ├─ symbol        | String | Symbol name                                                                                                                                                               |
+| ├─ symbolName    | String | Symbol display name                                                                                                                                                       |
+| ├─ baseCoin      | String | Base asset                                                                                                                                                                |
+| ├─ baseCoinName  | String | Base asset display name                                                                                                                                                   |
+| ├─ countCoin     | String | Quote asset                                                                                                                                                               |
+| ├─ countCoinName | String | Quote asset display name                                                                                                                                                  |
+| ├─ side          | String | Order side: `BUY` buy, `SELL` sell                                                                                                                                        |
+| ├─ sideText      | String | Order side display text                                                                                                                                                   |
+| ├─ status        | Number | Order status: 0 initial, 1 new, 2 filled, 3 partially filled, 4 canceled, 5 pending cancel, 6 expired/error, 7 partially filled and canceled, 10 stop order not triggered |
+| ├─ statusText    | String | Order status display text                                                                                                                                                 |
+| ├─ type          | Number | Order type: 1 limit, 2 market, 3 stop-limit, 4 FOK, 5 PostOnly, 6 IOC, 9 stop-market                                                                                      |
+| ├─ source        | String | Order source: `WEB`, `APP`, `API`, `H5`, `ROBOT`, `QUANT-GRID`, `ICEBERG`, `CONDITION`                                                                                    |
+| ├─ timeLong      | long   | Created time, 13-digit timestamp                                                                                                                                          |
+| ├─ price         | String | Order price                                                                                                                                                               |
+| ├─ volume        | String | Order quantity                                                                                                                                                            |
+| ├─ totalPrice    | String | Order amount                                                                                                                                                              |
+| ├─ remainVolume  | String | Remaining unfilled quantity                                                                                                                                               |
+| ├─ dealVolume    | String | Filled quantity                                                                                                                                                           |
+| ├─ dealMoney     | String | Filled amount                                                                                                                                                             |
+| └─ avgPrice      | String | Average fill price                                                                                                                                                        |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "count": 1,
+        "orders": [
+            {
+                "id": "499890200602846976",
+                "symbol": "BTCUSDT",
+                "symbolName": "BTC/USDT",
+                "baseCoin": "BTC",
+                "baseCoinName": "BTC",
+                "countCoin": "USDT",
+                "countCoinName": "USDT",
+                "side": "BUY",
+                "sideText": "Buy",
+                "status": 2,
+                "statusText": "Filled",
+                "type": 1,
+                "source": "API",
+                "timeLong": 1786331697000,
+                "price": "70000",
+                "volume": "0.01",
+                "totalPrice": "700",
+                "remainVolume": "0",
+                "dealVolume": "0.01",
+                "dealMoney": "700",
+                "avgPrice": "70000"
+            }
+        ]
+    }
+}
+```
+
+***
+
+## Batch Cancel Margin Orders
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/batchCancel`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name     | Type      | Required    | Description                                                                                                                                                             |
+| -------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| type     | String    | Yes         | Margin account type: 0 isolated, 1 cross                                                                                                                                |
+| symbol   | String    | Conditional | Symbol name, e.g. `BTC/USDT`. Required when `orderIds` is provided; when `orderIds` is not provided, omit it to cancel all current orders under the margin type         |
+| orderIds | String\[] | No          | Order id list to cancel. Each id must be a positive integer and must not be duplicated. If omitted, current orders are canceled by `type`, `symbol`, and `side` filters |
+| side     | String    | No          | Order side, `BUY/SELL`. If omitted, side is not restricted                                                                                                              |
+
+#### Response
+
+| Name              | Type   | Description                                                   |
+| ----------------- | ------ | ------------------------------------------------------------- |
+| code              | String | Response code                                                 |
+| msg               | String | Response message                                              |
+| data              | Object | Response data                                                 |
+| data.matchedCount | Number | Number of matched open orders; only normal orders are counted |
+| data.successCount | Number | Number of successfully canceled orders                        |
+| data.failedCount  | Number | Number of failed orders                                       |
+| data.success      | Array  | Successfully canceled order ids                               |
+| data.failed       | Array  | Failed order ids                                              |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "matchedCount": 2,
+        "successCount": 2,
+        "failedCount": 0,
+        "success": ["499890200602846976", "499890200602846977"],
+        "failed": []
+    }
+}
+```
+
+## Margin Conditional Orders
+
+## Create Margin Conditional Order
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/order`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name              | Type    | Required    | Description                                                                                                 |
+| ----------------- | ------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
+| symbol            | String  | Yes         | Symbol name, e.g. `BTC/USDT`                                                                                |
+| side              | String  | Yes         | Order side, `BUY/SELL`                                                                                      |
+| type              | Number  | Yes         | Execution order type: 1 limit, 2 market                                                                     |
+| triggerPrice      | number  | Yes         | Trigger price. Must be greater than 0, follow the symbol price precision, and not equal to the latest price |
+| price             | number  | Conditional | Order price. Required and greater than 0 for `type=1` limit orders; not required for `type=2` market orders |
+| volume            | number  | Conditional | Order quantity. Required for `type=1` limit orders and for `type=2` market sell orders                      |
+| amount            | number  | Conditional | Order amount. Required for `type=2` market buy orders                                                       |
+| isolated          | Boolean | No          | true isolated margin, false cross margin. Default: isolated                                                 |
+| leverOperateType  | Number  | No          | Margin auto borrow/repay type: 0 normal, 1 auto borrow, 2 auto repay. Default: 0                            |
+| clientConditionId | String  | No          | Client conditional order id, up to 64 characters                                                            |
+
+#### Response
+
+| Name                   | Type    | Description                                 |
+| ---------------------- | ------- | ------------------------------------------- |
+| code                   | String  | Response code                               |
+| msg                    | String  | Response message                            |
+| data                   | Object  | Response data                               |
+| data.conditionId       | String  | Conditional order id                        |
+| data.clientConditionId | String  | Client conditional order id                 |
+| data.symbol            | String  | Symbol name                                 |
+| data.side              | String  | Order side, `BUY/SELL`                      |
+| data.type              | Number  | Order type: 1 limit, 2 market               |
+| data.triggerPrice      | String  | Trigger price                               |
+| data.triggerSide       | Number  | Trigger direction: 1 upward, 2 downward     |
+| data.createTimePrice   | String  | Latest price when the condition was created |
+| data.status            | Number  | Conditional order status                    |
+| data.isolated          | Boolean | true isolated, false cross                  |
+| data.leverOperateType  | Number  | Margin auto borrow/repay type               |
+| data.createdAt         | long    | Created time, 13-digit timestamp            |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "conditionId": "100001",
+        "clientConditionId": "client-001",
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "type": 1,
+        "triggerPrice": "70000",
+        "triggerSide": 1,
+        "createTimePrice": "69000",
+        "status": 0,
+        "isolated": true,
+        "leverOperateType": 0,
+        "createdAt": 1786331697000
+    }
+}
+```
+
+***
+
+## Query Margin Open Conditional Orders
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/openOrders`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name     | Type    | Required | Description                                                 |
+| -------- | ------- | -------- | ----------------------------------------------------------- |
+| symbol   | String  | No       | Symbol name, e.g. `BTC/USDT`                                |
+| isolated | Boolean | No       | true isolated margin, false cross margin. Default: isolated |
+| limit    | Integer | No       | Default: 100. Values below 1 use 100; maximum 1000          |
+| fromId   | long    | No       | Start searching from this conditional order id              |
+
+#### Response
+
+Returns an array.
+
+| Name              | Type    | Description                                                                            |
+| ----------------- | ------- | -------------------------------------------------------------------------------------- |
+| conditionId       | String  | Conditional order id                                                                   |
+| clientConditionId | String  | Client conditional order id                                                            |
+| symbol            | String  | Symbol name                                                                            |
+| side              | String  | Order side, `BUY/SELL`                                                                 |
+| type              | Number  | Order type: 1 limit, 2 market                                                          |
+| triggerPrice      | String  | Trigger price                                                                          |
+| triggerSide       | Number  | Trigger direction: 1 upward, 2 downward                                                |
+| createTimePrice   | String  | Latest price when the condition was created                                            |
+| status            | Number  | Status: 0 waiting, 1 triggered, 2 execution failed, 3 completed, 4 canceled, 5 running |
+| price             | String  | Order price                                                                            |
+| volume            | String  | Order quantity                                                                         |
+| amount            | String  | Order amount                                                                           |
+| orderId           | String  | Generated order id after trigger                                                       |
+| isolated          | Boolean | true isolated, false cross                                                             |
+| leverOperateType  | Number  | Margin auto borrow/repay type                                                          |
+| createdAt         | long    | Created time, 13-digit timestamp                                                       |
+
+```javascript
+[
+    {
+        "conditionId": "100001",
+        "clientConditionId": "client-001",
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "type": 1,
+        "triggerPrice": "70000",
+        "triggerSide": 1,
+        "createTimePrice": "69000",
+        "status": 0,
+        "price": "70100",
+        "volume": "0.01",
+        "amount": "0",
+        "orderId": "",
+        "isolated": true,
+        "leverOperateType": 0,
+        "createdAt": 1786331697000
+    }
+]
+```
+
+***
+
+## Query Margin Historical Conditional Orders
+
+<mark style="color:blue;">`GET`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/historyOrders`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Query Parameters
+
+| Name      | Type    | Required | Description                                                 |
+| --------- | ------- | -------- | ----------------------------------------------------------- |
+| symbol    | String  | No       | Symbol name, e.g. `BTC/USDT`                                |
+| isolated  | Boolean | No       | true isolated margin, false cross margin. Default: isolated |
+| status    | Number  | No       | Conditional order status                                    |
+| startTime | long    | No       | Start time, 13-digit timestamp                              |
+| endTime   | long    | No       | End time, 13-digit timestamp                                |
+| limit     | Integer | No       | Default: 100. Values below 1 use 100; maximum 1000          |
+| fromId    | long    | No       | Start searching from this conditional order id              |
+
+#### Response
+
+Returns an array.
+
+| Name              | Type    | Description                                                                            |
+| ----------------- | ------- | -------------------------------------------------------------------------------------- |
+| conditionId       | String  | Conditional order id                                                                   |
+| clientConditionId | String  | Client conditional order id                                                            |
+| symbol            | String  | Symbol name                                                                            |
+| side              | String  | Order side, `BUY/SELL`                                                                 |
+| type              | Number  | Order type: 1 limit, 2 market                                                          |
+| triggerPrice      | String  | Trigger price                                                                          |
+| triggerSide       | Number  | Trigger direction: 1 upward, 2 downward                                                |
+| triggerTradePrice | String  | Trigger trade price                                                                    |
+| triggerTime       | long    | Trigger time, 13-digit timestamp                                                       |
+| finishTime        | long    | Finish time, 13-digit timestamp                                                        |
+| createTimePrice   | String  | Latest price when the condition was created                                            |
+| status            | Number  | Status: 0 waiting, 1 triggered, 2 execution failed, 3 completed, 4 canceled, 5 running |
+| price             | String  | Order price                                                                            |
+| volume            | String  | Order quantity                                                                         |
+| amount            | String  | Order amount                                                                           |
+| orderId           | String  | Generated order id after trigger                                                       |
+| isolated          | Boolean | true isolated, false cross                                                             |
+| leverOperateType  | Number  | Margin auto borrow/repay type                                                          |
+| createdAt         | long    | Created time, 13-digit timestamp                                                       |
+| updatedAt         | long    | Updated time, 13-digit timestamp                                                       |
+
+```javascript
+[
+    {
+        "conditionId": "100001",
+        "clientConditionId": "client-001",
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "type": 1,
+        "triggerPrice": "70000",
+        "triggerSide": 1,
+        "createTimePrice": "69000",
+        "triggerTradePrice": "70000",
+        "triggerTime": 1786332697000,
+        "finishTime": 1786332797000,
+        "status": 3,
+        "price": "70100",
+        "volume": "0.01",
+        "amount": "0",
+        "orderId": "",
+        "isolated": true,
+        "leverOperateType": 0,
+        "createdAt": 1786331697000,
+        "updatedAt": 1786332797000
+    }
+]
+```
+
+***
+
+## Cancel Margin Conditional Order
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/cancel`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name              | Type    | Required     | Description                                                                                 |
+| ----------------- | ------- | ------------ | ------------------------------------------------------------------------------------------- |
+| conditionId       | String  | One required | Conditional order id. Required if `clientConditionId` is not provided                       |
+| clientConditionId | String  | One required | Client conditional order id. Required if `conditionId` is not provided, up to 64 characters |
+| isolated          | Boolean | No           | true isolated margin, false cross margin. Default: isolated                                 |
+
+#### Response
+
+| Name                   | Type   | Description                       |
+| ---------------------- | ------ | --------------------------------- |
+| code                   | String | Response code                     |
+| msg                    | String | Response message                  |
+| data                   | Object | Response data                     |
+| data.conditionId       | String | Conditional order id              |
+| data.clientConditionId | String | Client conditional order id       |
+| data.status            | Number | Conditional order status          |
+| data.canceledAt        | long   | Canceled time, 13-digit timestamp |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "conditionId": "100001",
+        "clientConditionId": "client-001",
+        "status": 4,
+        "canceledAt": 1786332697000
+    }
+}
+```
+
+***
+
+## Cancel All Margin Conditional Orders
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/cancelAll`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name     | Type    | Required | Description                                                    |
+| -------- | ------- | -------- | -------------------------------------------------------------- |
+| symbol   | String  | No       | Symbol name, e.g. `BTC/USDT`. If omitted, all symbols are used |
+| side     | String  | No       | Order side, `BUY/SELL`. If omitted, side is not restricted     |
+| isolated | Boolean | No       | true isolated margin, false cross margin. Default: isolated    |
+
+#### Response
+
+| Name              | Type   | Description                            |
+| ----------------- | ------ | -------------------------------------- |
+| code              | String | Response code                          |
+| msg               | String | Response message                       |
+| data              | Object | Response data                          |
+| data.successCount | Number | Number of successfully canceled orders |
+| data.failedCount  | Number | Number of failed orders                |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "successCount": 2,
+        "failedCount": 0
+    }
+}
+```
+
+***
+
+## Replace Margin Conditional Order
+
+<mark style="color:green;">`POST`</mark> `https://openapi.xxx.xx/sapi/v1/margin/condition/replace`
+
+#### Headers
+
+| Name        | Type   | Description  |
+| ----------- | ------ | ------------ |
+| X-CH-SIGN   | String | Signature    |
+| X-CH-APIKEY | String | Your API key |
+| X-CH-TS     | String | Timestamp    |
+
+#### Request Body
+
+| Name                 | Type    | Required     | Description                                                                                                 |
+| -------------------- | ------- | ------------ | ----------------------------------------------------------------------------------------------------------- |
+| conditionId          | String  | One required | Original conditional order id. Required if `clientConditionId` is not provided                              |
+| clientConditionId    | String  | One required | Original client conditional order id. Required if `conditionId` is not provided, up to 64 characters        |
+| newClientConditionId | String  | No           | New client conditional order id, up to 64 characters                                                        |
+| symbol               | String  | Yes          | Symbol name, e.g. `BTC/USDT`                                                                                |
+| side                 | String  | Yes          | Order side, `BUY/SELL`                                                                                      |
+| type                 | Number  | Yes          | Execution order type: 1 limit, 2 market                                                                     |
+| triggerPrice         | number  | Yes          | Trigger price. Must be greater than 0, follow the symbol price precision, and not equal to the latest price |
+| price                | number  | Conditional  | Order price. Required and greater than 0 for `type=1` limit orders; not required for `type=2` market orders |
+| volume               | number  | Conditional  | Order quantity. Required for `type=1` limit orders and for `type=2` market sell orders                      |
+| amount               | number  | Conditional  | Order amount. Required for `type=2` market buy orders                                                       |
+| isolated             | Boolean | No           | true isolated margin, false cross margin. Default: isolated                                                 |
+| leverOperateType     | Number  | No           | Margin auto borrow/repay type: 0 normal, 1 auto borrow, 2 auto repay. Default: 0                            |
+
+#### Response
+
+| Name                   | Type    | Description                       |
+| ---------------------- | ------- | --------------------------------- |
+| code                   | String  | Response code                     |
+| msg                    | String  | Response message                  |
+| data                   | Object  | Response data                     |
+| data.oldConditionId    | String  | Original conditional order id     |
+| data.oldStatus         | Number  | Original conditional order status |
+| data.conditionId       | String  | New conditional order id          |
+| data.clientConditionId | String  | New client conditional order id   |
+| data.symbol            | String  | Symbol name                       |
+| data.side              | String  | Order side, `BUY/SELL`            |
+| data.type              | Number  | Order type: 1 limit, 2 market     |
+| data.triggerPrice      | String  | Trigger price                     |
+| data.status            | Number  | New conditional order status      |
+| data.isolated          | Boolean | true isolated, false cross        |
+| data.leverOperateType  | Number  | Margin auto borrow/repay type     |
+| data.createdAt         | long    | Created time, 13-digit timestamp  |
+
+```javascript
+{
+    "code": "0",
+    "msg": "Success",
+    "data": {
+        "oldConditionId": "100001",
+        "oldStatus": 4,
+        "conditionId": "100002",
+        "clientConditionId": "client-002",
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "type": 1,
+        "triggerPrice": "70000",
+        "status": 0,
+        "isolated": true,
+        "leverOperateType": 0,
+        "createdAt": 1786331697000
+    }
+}
+```
