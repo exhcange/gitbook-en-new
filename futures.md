@@ -1043,6 +1043,69 @@ All interfaces under the account require [signature and API-key verification​]
 | keepRate              | float   | 1.05    | Scaled minimum kept margin rate                                           |
 | maxFeeRate            | float   | 1.05    | <p>Balancing maximum fees rate<br></p>                                    |
 
+## Account Holding Positions
+
+<mark style="color:blue;">`GET`</mark> `https://futuresopenapi.xxx.com /fapi/v1/hold_positions`
+
+#### Headers
+
+| Name        | Type    | Description  |
+| ----------- | ------- | ------------ |
+| X-CH-SIGN   | string  | Signature    |
+| X-CH-APIKEY | string  | Your API-key |
+| X-CH-TS     | integer | time stamp   |
+
+{% tabs %}
+{% tab title="200 " %}
+```java
+{
+  "positions": [
+    {
+      "id": 123456,
+      "contractId": 1,
+      "contractName": "E-BTC-USDT",
+      "contractOtherName": "BTCUSDT",
+      "positionSide": "BUY",
+      "positionType": 1,
+      "leverage": 10,
+      "positionVolume": 10,
+      "canCloseVolume": 7,
+      "openPrice": 65000,
+      "avgPrice": 65050,
+      "holdAmount": 65,
+      "realizedAmount": 2.5,
+      "ctime": "2026-10-22T10:00:00",
+      "mtime": "2026-10-22T10:30:00"
+    }
+  ]
+}
+```
+{% endtab %}
+{% endtabs %}
+
+#### Response: <a href="#response-10" id="response-10"></a>
+
+| name              | type   | description               |
+| ----------------- | ------ | ------------------------- |
+| `positions`       | `[]`   | Positions collection      |
+| id                | number | Positions Id              |
+| contractId        | number | position contract id      |
+| contractName      | String | contract name             |
+| contractOtherName | String | contract other name       |
+| positionSide      | String | position side             |
+| positionType      | String | position type             |
+| leverage          | number | leverage                  |
+| positionVolume    | number | position volume           |
+| canCloseVolume    | number | position can close volume |
+| openPrice         | number | open price                |
+| avgPrice          | number | position avger price      |
+| holdAmount        | number | position hold amount      |
+| realizedAmount    | number | position realized amount  |
+| ctime             | time   | position create time      |
+| mtime             | time   | position update time      |
+
+
+
 ## Kol Account info
 
 <mark style="color:blue;">`GET`</mark> `https://futuresopenapi.xxx.com /fapi/v1/kol_account`
