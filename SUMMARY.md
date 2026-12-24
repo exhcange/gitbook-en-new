@@ -7,6 +7,7 @@
 * [Margin](margin.md)
 * [Futures](futures.md)
 * [Withdraw](withdraw.md)
+* [Earn](earn.md)
 * [Sub Account](sub-account.md)
 * [Wallet](wallet.md)
 * [WebSocket](websocket.md)
